@@ -35,6 +35,22 @@ app.get("/login/", (req, res) => {
   res.status(200).send(AUTHOR);
 });
 
+app.get("/id/:N", async (req, res) => {
+  try {
+      const response = await fetch(`https://nd.kodaktor.ru/users/${encodeURIComponent(req.params.N)}`);
+
+      if (!response.ok) {
+        return res.sendStatus(response.status);
+      }
+
+      const data = await response.json();
+
+      res.type("text/plain").send(data.login);
+  } catch {
+    res.sendStatus(502);
+  }
+})
+
 app.get("/hour/", (req, res) => {
   const date = new Date();
 
