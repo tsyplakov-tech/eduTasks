@@ -1,5 +1,7 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
+import multer from "multer";
+import { constants, privateDecrypt } from "node:crypto";
 
 const app = express();
 const PORT = 3000;
@@ -63,6 +65,27 @@ app.get("/hour/", (req, res) => {
       .format(date)
       .slice(0, 2),
   );
+});
+
+const parseDecypherForm = multer().none();
+
+app.post("/decypher/", parseDecypherForm, (req, res) => {
+  const { key, secret } = req.body ?? {};
+
+  if (typeof key !== "string" || typeof secret !== "string" || !key || !secret) {
+    return res.sendStatus(400);
+  }
+
+  try {
+    const decrypted = privateDecrypt(
+      { key, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha1" },
+      Buffer.from(secret, "base64"),
+    );
+
+    return res.type("text/plain").send(decrypted.toString("utf8"));
+  } catch {
+    return res.sendStatus(400);
+  }
 });
 
 // GET /sample/
