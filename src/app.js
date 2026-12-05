@@ -2,6 +2,8 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import multer from "multer";
 import { constants, privateDecrypt } from "node:crypto";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 
 const app = express();
 const PORT = 3000;
@@ -106,6 +108,29 @@ app.post("/decypher/", parseDecypherForm, (req, res) => {
   } catch {
     return res.sendStatus(400);
   }
+});
+
+const gzipFile = promisify(gzip);
+const parseZipperForm = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 1024 * 1024, files: 1, fields: 0 },
+}).single("file");
+
+app.post("/zipper", (req, res, next) => {
+  parseZipperForm(req, res, (error) => {
+    if (error) {
+      return res.sendStatus(error.code === "LIMIT_FILE_SIZE" ? 413 : 400);
+    }
+
+    return next();
+  });
+}, async (req, res) => {
+  if (!req.file) {
+    return res.sendStatus(400);
+  }
+
+  const compressed = await gzipFile(req.file.buffer);
+  return res.attachment("result.gz").type("application/gzip").send(compressed);
 });
 
 // GET /sample/
