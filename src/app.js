@@ -111,26 +111,54 @@ app.post("/decypher/", parseDecypherForm, (req, res) => {
 });
 
 const gzipFile = promisify(gzip);
-const parseZipperForm = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 1024 * 1024, files: 1, fields: 0 },
-}).single("file");
 
-app.post("/zipper", (req, res, next) => {
-  parseZipperForm(req, res, (error) => {
-    if (error) {
-      return res.sendStatus(error.code === "LIMIT_FILE_SIZE" ? 413 : 400);
-    }
+function parseSingleUpload(fieldName, fileSize) {
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize, files: 1, fields: 0 },
+  }).single(fieldName);
 
-    return next();
-  });
-}, async (req, res) => {
+  return (req, res, next) => {
+    upload(req, res, (error) => {
+      if (error) {
+        return res.sendStatus(error.code === "LIMIT_FILE_SIZE" ? 413 : 400);
+      }
+
+      return next();
+    });
+  };
+}
+
+app.post("/zipper", parseSingleUpload("file", 1024 * 1024), async (req, res) => {
   if (!req.file) {
     return res.sendStatus(400);
   }
 
   const compressed = await gzipFile(req.file.buffer);
   return res.attachment("result.gz").type("application/gzip").send(compressed);
+});
+
+const pngSignature = Buffer.from("89504e470d0a1a0a", "hex");
+
+app.post("/size2json/", parseSingleUpload("image", 10 * 1024 * 1024), (req, res) => {
+  const image = req.file?.buffer;
+  // The signature and complete IHDR chunk occupy the first 33 bytes.
+  if (
+    !image || image.length < 33 ||
+    !image.subarray(0, 8).equals(pngSignature) ||
+    image.readUInt32BE(8) !== 13 ||
+    image.toString("ascii", 12, 16) !== "IHDR"
+  ) {
+    return res.sendStatus(400);
+  }
+
+  const width = image.readUInt32BE(16);
+  const height = image.readUInt32BE(20);
+  if (width === 0 || height === 0 || width > 0x7fffffff || height > 0x7fffffff) {
+    return res.sendStatus(400);
+  }
+
+  return res.json({ width, height });
 });
 
 // GET /sample/
