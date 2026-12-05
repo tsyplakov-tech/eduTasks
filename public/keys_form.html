@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Расшифровка сообщения</title>
+  <style>
+    body {
+      max-width: 42rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    textarea {
+      padding: 0.6rem;
+      font-size: 1rem;
+      resize: vertical;
+    }
+
+    button {
+      justify-self: start;
+      padding: 0.5rem 1rem;
+      font: inherit;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Расшифровка сообщения</h1>
+    <form action="/decypher" method="post" enctype="multipart/form-data" autocomplete="off">
+      <label>
+        Приватный ключ (PEM)
+        <textarea name="key" rows="8" spellcheck="false" required></textarea>
+      </label>
+      <label>
+        Зашифрованное сообщение (Base64)
+        <textarea name="secret" rows="5" spellcheck="false" required></textarea>
+      </label>
+      <button type="submit">Расшифровать</button>
+    </form>
+  </main>
+</body>
+</html>

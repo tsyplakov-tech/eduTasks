@@ -68,6 +68,13 @@ app.get("/hour/", (req, res) => {
 });
 
 const parseDecypherForm = multer().none();
+const keysFormPath = fileURLToPath(
+  new URL("../public/keys_form.html", import.meta.url),
+);
+
+app.get("/keys_form", (req, res) => {
+  res.sendFile(keysFormPath);
+});
 
 app.post("/decypher/", parseDecypherForm, (req, res) => {
   const { key, secret } = req.body ?? {};
