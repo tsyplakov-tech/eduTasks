@@ -29,6 +29,12 @@ app.use((req, res, next) => {
 
 // GET /
 app.get("/", (req, res) => {
+  const { user } = req.query;
+  if (typeof user === "string" && user.length > 0) {
+    const name = user.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    return res.type("html").send(`<h1>Привет, ${name}!</h1>`);
+  }
+
   res.type("text/plain");
   res.status(200).send(AUTHOR);
 });
