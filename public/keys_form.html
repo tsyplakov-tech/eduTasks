@@ -22,33 +22,36 @@
       gap: 0.35rem;
     }
 
-    textarea {
-      padding: 0.6rem;
-      font-size: 1rem;
-      resize: vertical;
-    }
-
     button {
       justify-self: start;
       padding: 0.5rem 1rem;
       font: inherit;
+    }
+
+    iframe {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 6rem;
+      margin-top: 1rem;
+      border: 1px solid;
     }
   </style>
 </head>
 <body>
   <main>
     <h1>Расшифровка сообщения</h1>
-    <form action="/decypher" method="post" enctype="multipart/form-data" autocomplete="off">
+    <form action="/decypher" method="post" enctype="multipart/form-data" target="decypher-result" autocomplete="off">
       <label>
-        Приватный ключ (PEM)
-        <textarea name="key" rows="8" spellcheck="false" required></textarea>
+        Файл приватного ключа (PEM)
+        <input type="file" name="key" required>
       </label>
       <label>
-        Зашифрованное сообщение (Base64)
-        <textarea name="secret" rows="5" spellcheck="false" required></textarea>
+        Файл зашифрованного сообщения
+        <input type="file" name="secret" required>
       </label>
       <button type="submit">Расшифровать</button>
     </form>
+    <iframe name="decypher-result" title="Результат расшифровки"></iframe>
   </main>
 </body>
 </html>

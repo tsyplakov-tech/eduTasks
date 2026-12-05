@@ -67,7 +67,13 @@ app.get("/hour/", (req, res) => {
   );
 });
 
-const parseDecypherForm = multer().none();
+const parseDecypherForm = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 64 * 1024, fieldSize: 64 * 1024, files: 2, fields: 2 },
+}).fields([
+  { name: "key", maxCount: 1 },
+  { name: "secret", maxCount: 1 },
+]);
 const keysFormPath = fileURLToPath(
   new URL("../public/keys_form.html", import.meta.url),
 );
@@ -78,15 +84,22 @@ app.get("/keys_form", (req, res) => {
 
 app.post("/decypher/", parseDecypherForm, (req, res) => {
   const { key, secret } = req.body ?? {};
+  const privateKey = req.files?.key?.[0]?.buffer ?? key;
+  const ciphertext = req.files?.secret?.[0]?.buffer ?? (
+    typeof secret === "string" ? Buffer.from(secret, "base64") : undefined
+  );
 
-  if (typeof key !== "string" || typeof secret !== "string" || !key || !secret) {
+  if (
+    !(typeof privateKey === "string" || Buffer.isBuffer(privateKey)) ||
+    privateKey.length === 0 || !ciphertext?.length
+  ) {
     return res.sendStatus(400);
   }
 
   try {
     const decrypted = privateDecrypt(
-      { key, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha1" },
-      Buffer.from(secret, "base64"),
+      { key: privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha1" },
+      ciphertext,
     );
 
     return res.type("text/plain").send(decrypted.toString("utf8"));
